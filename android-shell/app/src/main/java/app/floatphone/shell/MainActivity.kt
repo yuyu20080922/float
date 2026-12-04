@@ -1,5 +1,9 @@
 package app.floatphone.shell
-
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.webkit.URLUtil
+import android.widget.Toast
 import android.content.pm.ActivityInfo
 import android.Manifest
 import android.annotation.SuppressLint
@@ -3343,4 +3347,18 @@ private fun deleteCachedSharedVideoInternal(cacheId: String): Boolean {
             }
         }
     }
+}
+webView.setDownloadListener { url, userAgent, contentDisposition, mimetype, contentLength ->
+    val request = DownloadManager.Request(Uri.parse(url))
+    request.setMimeType(mimetype)
+    request.addRequestHeader("User-Agent", userAgent)
+    request.setDescription("文件下载中")
+    val fileName = URLUtil.guessFileName(url, contentDisposition, mimetype)
+    request.setTitle(fileName)
+    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+    val safeName = safeDownloadName(fileName)
+    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
+    val dm = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+    dm.enqueue(request)
+    Toast.makeText(this@MainActivity, "开始下载", Toast.LENGTH_SHORT).show()
 }
